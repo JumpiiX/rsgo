@@ -41,12 +41,10 @@ impl BulletSystem {
         let hole_radius = 0.08;
         let segments = 12;
 
-        // Process wall bullet holes
         for (_hole_index, hole) in self.holes.iter().enumerate() {
             self.add_single_bullet_hole(&mut vertices, &mut indices, hole.position, hole.surface_normal, hole_radius, segments);
         }
 
-        // Process additional bullet holes (from AI character)
         for &(position, normal) in additional_holes {
             self.add_single_bullet_hole(&mut vertices, &mut indices, position, normal, hole_radius, segments);
         }
@@ -60,10 +58,8 @@ impl BulletSystem {
         #[allow(clippy::cast_possible_truncation)]
         let base_index = (vertices.len()) as u16;
         
-        // Create a coordinate system aligned with the surface
         let normal = surface_normal.normalize();
         
-        // Find two perpendicular vectors to the normal (tangent and bitangent)
         let up = if normal.y.abs() > 0.9 {
             Vector3::new(1.0, 0.0, 0.0)
         } else {
@@ -73,16 +69,13 @@ impl BulletSystem {
         let tangent = normal.cross(up).normalize();
         let bitangent = normal.cross(tangent).normalize();
         
-        // Offset the hole slightly away from the surface to avoid z-fighting
         let offset_position = position + normal * 0.001;
         
-        // Center vertex
         vertices.push(Vertex {
             position: [offset_position.x, offset_position.y, offset_position.z],
             color: [1.0, 0.0, 0.0]
         });
         
-        // Create circle vertices oriented to the surface
         for i in 0..segments {
             let angle = 2.0 * std::f32::consts::PI * i as f32 / segments as f32;
             let circle_pos = offset_position + 
@@ -95,7 +88,6 @@ impl BulletSystem {
             });
         }
         
-        // Create triangle indices
         for i in 0..segments {
             let next_i = (i + 1) % segments;
             indices.extend_from_slice(&[

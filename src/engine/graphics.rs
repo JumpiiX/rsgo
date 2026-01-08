@@ -426,7 +426,6 @@ impl GraphicsEngine {
                 render_pass.draw_indexed(0..ai_num_indices, 0, 0..1);
             }
             
-            // Render crosshair LAST so it appears on top of everything
             render_pass.set_pipeline(&self.crosshair_pipeline);
             render_pass.set_vertex_buffer(0, self.crosshair_vertex_buffer.slice(..));
             render_pass.set_index_buffer(self.crosshair_index_buffer.slice(..), wgpu::IndexFormat::Uint16);

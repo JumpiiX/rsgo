@@ -28,7 +28,6 @@ pub fn create_room_vertices() -> (Vec<Vertex>, Vec<u16>) {
     let room_size = 20.0;
     let room_height = 8.0;
     
-    // Front wall (black) - z = -room_size
     vertices.extend_from_slice(&[
         Vertex { position: [-room_size, -room_height, -room_size], color: [0.0, 0.0, 0.0] },
         Vertex { position: [room_size, -room_height, -room_size], color: [0.0, 0.0, 0.0] },
@@ -36,7 +35,6 @@ pub fn create_room_vertices() -> (Vec<Vertex>, Vec<u16>) {
         Vertex { position: [-room_size, room_height, -room_size], color: [0.0, 0.0, 0.0] },
     ]);
     
-    // Back wall (dark gray) - z = room_size  
     vertices.extend_from_slice(&[
         Vertex { position: [room_size, -room_height, room_size], color: [0.2, 0.2, 0.2] },
         Vertex { position: [-room_size, -room_height, room_size], color: [0.2, 0.2, 0.2] },
@@ -44,7 +42,6 @@ pub fn create_room_vertices() -> (Vec<Vertex>, Vec<u16>) {
         Vertex { position: [room_size, room_height, room_size], color: [0.2, 0.2, 0.2] },
     ]);
     
-    // Left wall (dark blue) - x = -room_size
     vertices.extend_from_slice(&[
         Vertex { position: [-room_size, -room_height, room_size], color: [0.0, 0.0, 0.3] },
         Vertex { position: [-room_size, -room_height, -room_size], color: [0.0, 0.0, 0.3] },
@@ -52,7 +49,6 @@ pub fn create_room_vertices() -> (Vec<Vertex>, Vec<u16>) {
         Vertex { position: [-room_size, room_height, room_size], color: [0.0, 0.0, 0.3] },
     ]);
     
-    // Right wall (dark red) - x = room_size
     vertices.extend_from_slice(&[
         Vertex { position: [room_size, -room_height, -room_size], color: [0.3, 0.0, 0.0] },
         Vertex { position: [room_size, -room_height, room_size], color: [0.3, 0.0, 0.0] },
@@ -60,7 +56,6 @@ pub fn create_room_vertices() -> (Vec<Vertex>, Vec<u16>) {
         Vertex { position: [room_size, room_height, -room_size], color: [0.3, 0.0, 0.0] },
     ]);
     
-    // Floor (dark green) - y = -room_height
     vertices.extend_from_slice(&[
         Vertex { position: [-room_size, -room_height, -room_size], color: [0.0, 0.3, 0.0] },
         Vertex { position: [-room_size, -room_height, room_size], color: [0.0, 0.3, 0.0] },
@@ -68,7 +63,6 @@ pub fn create_room_vertices() -> (Vec<Vertex>, Vec<u16>) {
         Vertex { position: [room_size, -room_height, -room_size], color: [0.0, 0.3, 0.0] },
     ]);
     
-    // Ceiling (white) - y = room_height
     vertices.extend_from_slice(&[
         Vertex { position: [-room_size, room_height, room_size], color: [0.8, 0.8, 0.8] },
         Vertex { position: [-room_size, room_height, -room_size], color: [0.8, 0.8, 0.8] },
@@ -76,7 +70,6 @@ pub fn create_room_vertices() -> (Vec<Vertex>, Vec<u16>) {
         Vertex { position: [room_size, room_height, room_size], color: [0.8, 0.8, 0.8] },
     ]);
     
-    // Create indices for all 6 walls (each wall has 2 triangles)
     for i in 0..6 {
         let base = (i * 4) as u16;
         indices.extend_from_slice(&[

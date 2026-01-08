@@ -55,7 +55,6 @@ impl World {
         let mut hit_point = None;
         let mut hit_normal = None;
         
-        // Check collision with front wall (z = -room_size)
         if direction.z < 0.0 {
             let distance = (-room_size - camera_pos.z) / direction.z;
             if distance > 0.0 {
@@ -65,12 +64,11 @@ impl World {
                    distance < closest_distance {
                     closest_distance = distance;
                     hit_point = Some(point);
-                    hit_normal = Some(Vector3::new(0.0, 0.0, 1.0)); // Normal pointing towards camera
+                    hit_normal = Some(Vector3::new(0.0, 0.0, 1.0));
                 }
             }
         }
         
-        // Check collision with back wall (z = room_size)
         if direction.z > 0.0 {
             let distance = (room_size - camera_pos.z) / direction.z;
             if distance > 0.0 {
@@ -80,12 +78,11 @@ impl World {
                    distance < closest_distance {
                     closest_distance = distance;
                     hit_point = Some(point);
-                    hit_normal = Some(Vector3::new(0.0, 0.0, -1.0)); // Normal pointing towards camera
+                    hit_normal = Some(Vector3::new(0.0, 0.0, -1.0));
                 }
             }
         }
         
-        // Check collision with left wall (x = -room_size)
         if direction.x < 0.0 {
             let distance = (-room_size - camera_pos.x) / direction.x;
             if distance > 0.0 {
@@ -95,12 +92,11 @@ impl World {
                    distance < closest_distance {
                     closest_distance = distance;
                     hit_point = Some(point);
-                    hit_normal = Some(Vector3::new(1.0, 0.0, 0.0)); // Normal pointing towards camera
+                    hit_normal = Some(Vector3::new(1.0, 0.0, 0.0));
                 }
             }
         }
         
-        // Check collision with right wall (x = room_size)
         if direction.x > 0.0 {
             let distance = (room_size - camera_pos.x) / direction.x;
             if distance > 0.0 {
@@ -110,12 +106,11 @@ impl World {
                    distance < closest_distance {
                     closest_distance = distance;
                     hit_point = Some(point);
-                    hit_normal = Some(Vector3::new(-1.0, 0.0, 0.0)); // Normal pointing towards camera
+                    hit_normal = Some(Vector3::new(-1.0, 0.0, 0.0));
                 }
             }
         }
         
-        // Check collision with floor (y = -room_height)
         if direction.y < 0.0 {
             let distance = (-room_height - camera_pos.y) / direction.y;
             if distance > 0.0 {
@@ -125,12 +120,11 @@ impl World {
                    distance < closest_distance {
                     closest_distance = distance;
                     hit_point = Some(point);
-                    hit_normal = Some(Vector3::new(0.0, 1.0, 0.0)); // Normal pointing up towards camera
+                    hit_normal = Some(Vector3::new(0.0, 1.0, 0.0));
                 }
             }
         }
         
-        // Check collision with ceiling (y = room_height)
         if direction.y > 0.0 {
             let distance = (room_height - camera_pos.y) / direction.y;
             if distance > 0.0 {
@@ -140,17 +134,15 @@ impl World {
                    distance < closest_distance {
                     closest_distance = distance;
                     hit_point = Some(point);
-                    hit_normal = Some(Vector3::new(0.0, -1.0, 0.0)); // Normal pointing down towards camera
+                    hit_normal = Some(Vector3::new(0.0, -1.0, 0.0));
                 }
             }
         }
         
-        // Check collision with AI character
         let ai_pos = self.ai_character.position();
-        let ai_size = 0.3; // Character collision radius
+        let ai_size = 0.3;
         let ai_height = 1.8;
         
-        // Ray-box intersection for AI character
         let t_min_x = (ai_pos.x - ai_size - camera_pos.x) / direction.x;
         let t_max_x = (ai_pos.x + ai_size - camera_pos.x) / direction.x;
         let t_min_z = (ai_pos.z - ai_size - camera_pos.z) / direction.z;
@@ -166,10 +158,8 @@ impl World {
         let t_far = t_max_x.min(t_max_z).min(t_max_y);
         
         if t_near <= t_far && t_near > 0.0 && t_near < closest_distance {
-            // Hit the AI character
             let ai_hit_point = camera_pos + direction * t_near;
             
-            // Calculate proper surface normal based on which face was hit
             let rel_hit = ai_hit_point - ai_pos;
             let ai_normal = if rel_hit.x.abs() > rel_hit.z.abs() && rel_hit.x.abs() > rel_hit.y.abs() {
                 Vector3::new(rel_hit.x.signum(), 0.0, 0.0)
@@ -179,7 +169,6 @@ impl World {
                 Vector3::new(0.0, 0.0, rel_hit.z.signum())
             };
             
-            // Add bullet hole to the AI character (not the global bullet system)
             let offset_hit_point = ai_hit_point + ai_normal * 0.02;
             self.ai_character.add_bullet_hole(Point3::new(offset_hit_point.x, offset_hit_point.y, offset_hit_point.z), ai_normal);
             log::info!("Hit AI character! Bullet hole at: ({:.2}, {:.2}, {:.2})", offset_hit_point.x, offset_hit_point.y, offset_hit_point.z);

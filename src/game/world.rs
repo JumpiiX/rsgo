@@ -6,6 +6,7 @@ pub struct World {
     camera: Camera,
     bullet_system: BulletSystem,
     ai_character: AiCharacter,
+    ai_hit_count: u32,
 }
 
 impl World {
@@ -16,6 +17,7 @@ impl World {
             camera: Camera::new(aspect_ratio),
             bullet_system: BulletSystem::new(),
             ai_character: AiCharacter::new(),
+            ai_hit_count: 0,
         }
     }
 
@@ -161,17 +163,36 @@ impl World {
             let ai_hit_point = camera_pos + direction * t_near;
             
             let rel_hit = ai_hit_point - ai_pos;
-            let ai_normal = if rel_hit.x.abs() > rel_hit.z.abs() && rel_hit.x.abs() > rel_hit.y.abs() {
-                Vector3::new(rel_hit.x.signum(), 0.0, 0.0)
-            } else if rel_hit.y.abs() > rel_hit.z.abs() {
-                Vector3::new(0.0, rel_hit.y.signum(), 0.0)
+            
+            let tolerance = 0.01;
+            let x_plus_dist = (ai_size - rel_hit.x).abs();
+            let x_minus_dist = (ai_size + rel_hit.x).abs();
+            let z_plus_dist = (ai_size - rel_hit.z).abs();
+            let z_minus_dist = (ai_size + rel_hit.z).abs();
+            let y_top_dist = (ai_height - rel_hit.y).abs();
+            let y_bottom_dist = rel_hit.y.abs();
+            
+            let min_dist = x_plus_dist.min(x_minus_dist).min(z_plus_dist).min(z_minus_dist).min(y_top_dist).min(y_bottom_dist);
+            
+            let ai_normal = if (min_dist - x_plus_dist).abs() < tolerance {
+                Vector3::new(1.0, 0.0, 0.0)
+            } else if (min_dist - x_minus_dist).abs() < tolerance {
+                Vector3::new(-1.0, 0.0, 0.0)
+            } else if (min_dist - z_plus_dist).abs() < tolerance {
+                Vector3::new(0.0, 0.0, 1.0)
+            } else if (min_dist - z_minus_dist).abs() < tolerance {
+                Vector3::new(0.0, 0.0, -1.0)
+            } else if (min_dist - y_top_dist).abs() < tolerance {
+                Vector3::new(0.0, 1.0, 0.0)
             } else {
-                Vector3::new(0.0, 0.0, rel_hit.z.signum())
+                Vector3::new(0.0, -1.0, 0.0)
             };
             
             let offset_hit_point = ai_hit_point + ai_normal * 0.02;
             self.ai_character.add_bullet_hole(Point3::new(offset_hit_point.x, offset_hit_point.y, offset_hit_point.z), ai_normal);
-            log::info!("Hit AI character! Bullet hole at: ({:.2}, {:.2}, {:.2})", offset_hit_point.x, offset_hit_point.y, offset_hit_point.z);
+            self.ai_hit_count += 1;
+            log::info!("Hit AI character! Total hits: {}. Normal: ({:.2}, {:.2}, {:.2}), Position: ({:.2}, {:.2}, {:.2})", 
+                self.ai_hit_count, ai_normal.x, ai_normal.y, ai_normal.z, offset_hit_point.x, offset_hit_point.y, offset_hit_point.z);
         } else if let (Some(point), Some(normal)) = (hit_point, hit_normal) {
             self.bullet_system.add_bullet_hole(point, normal);
             log::info!("Shot fired! Bullet hole at: ({:.2}, {:.2}, {:.2})", point.x, point.y, point.z);
@@ -193,5 +214,10 @@ impl World {
     #[must_use]
     pub fn ai_character(&self) -> &AiCharacter {
         &self.ai_character
+    }
+    
+    #[must_use]
+    pub fn ai_hit_count(&self) -> u32 {
+        self.ai_hit_count
     }
 }

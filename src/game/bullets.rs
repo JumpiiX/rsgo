@@ -34,8 +34,6 @@ impl BulletSystem {
 
     #[must_use]
     pub fn create_bullet_vertices_with_additional(&self, additional_holes: &[(Point3<f32>, Vector3<f32>)]) -> (Vec<Vertex>, Vec<u16>) {
-        use cgmath::{Vector3, InnerSpace};
-        
         let mut vertices = Vec::new();
         let mut indices = Vec::new();
         let hole_radius = 0.08;
@@ -53,7 +51,7 @@ impl BulletSystem {
     }
 
     fn add_single_bullet_hole(&self, vertices: &mut Vec<Vertex>, indices: &mut Vec<u16>, position: Point3<f32>, surface_normal: Vector3<f32>, hole_radius: f32, segments: usize) {
-        use cgmath::{Vector3, InnerSpace};
+        use cgmath::{InnerSpace, Vector3};
         
         #[allow(clippy::cast_possible_truncation)]
         let base_index = (vertices.len()) as u16;

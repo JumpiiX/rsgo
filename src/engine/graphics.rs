@@ -1,7 +1,7 @@
 use winit::window::Window;
 use cgmath::Matrix4;
 use crate::engine::{Vertex, create_room_vertices, shader};
-use crate::game::{create_crosshair_vertices, BulletSystem, AiCharacter};
+use crate::game::{create_crosshair_vertices, UiSystem};
 use wgpu::util::DeviceExt;
 
 pub struct GraphicsEngine {
@@ -430,6 +430,30 @@ impl GraphicsEngine {
             render_pass.set_vertex_buffer(0, self.crosshair_vertex_buffer.slice(..));
             render_pass.set_index_buffer(self.crosshair_index_buffer.slice(..), wgpu::IndexFormat::Uint16);
             render_pass.draw_indexed(0..self.crosshair_num_indices, 0, 0..1);
+            
+            let hit_count = world.ai_hit_count();
+            let (ui_vertices, ui_indices) = UiSystem::create_hit_counter_vertices(hit_count);
+            if !ui_vertices.is_empty() {
+                let ui_vertex_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                    label: Some("UI Vertex Buffer"),
+                    contents: bytemuck::cast_slice(&ui_vertices),
+                    usage: wgpu::BufferUsages::VERTEX,
+                });
+
+                let ui_index_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                    label: Some("UI Index Buffer"),
+                    contents: bytemuck::cast_slice(&ui_indices),
+                    usage: wgpu::BufferUsages::INDEX,
+                });
+
+                #[allow(clippy::cast_possible_truncation)]
+                let ui_num_indices = ui_indices.len() as u32;
+
+                render_pass.set_pipeline(&self.crosshair_pipeline);
+                render_pass.set_vertex_buffer(0, ui_vertex_buffer.slice(..));
+                render_pass.set_index_buffer(ui_index_buffer.slice(..), wgpu::IndexFormat::Uint16);
+                render_pass.draw_indexed(0..ui_num_indices, 0, 0..1);
+            }
         }
 
         self.queue.submit(std::iter::once(encoder.finish()));

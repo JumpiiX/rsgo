@@ -141,7 +141,7 @@ impl AiCharacter {
         self.add_body(&mut vertices, &mut indices, pos.x, body_bottom, pos.z, body_width, body_depth, body_height);
         
         let shoulder_y = body_top - 0.1;
-        let arm_length = 0.4;
+        let _arm_length = 0.4;
         let left_arm_x = pos.x - (body_width * 0.5);
         let right_arm_x = pos.x + (body_width * 0.5);
         
@@ -154,7 +154,7 @@ impl AiCharacter {
         self.add_limb(&mut vertices, &mut indices, right_arm_x, shoulder_y, pos.z, right_arm_end_x, shoulder_y - 0.3, right_arm_end_z, [1.0, 0.8, 0.6]);
         
         let hip_y = body_bottom;
-        let leg_length = height * 0.5;
+        let _leg_length = height * 0.5;
         let left_leg_x = pos.x - 0.1;
         let right_leg_x = pos.x + 0.1;
         
